@@ -1,0 +1,11 @@
+# This file is the entry point for Prisma Migrate.
+# It should never be edited manually.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
