@@ -117,7 +117,13 @@ npm run dev
 
 ### Kafka Topics
 
-- `user.created` - User creation events
+Topics are automatically determined by the `event_type` field from the outbox events. The service publishes each event to a Kafka topic with the same name as its `event_type`:
+
+- Event with `event_type: "user.created"` → Kafka topic: `user.created`
+- Event with `event_type: "order.placed"` → Kafka topic: `order.placed`  
+- Event with `event_type: "payment.processed"` → Kafka topic: `payment.processed`
+
+This approach eliminates the need for topic configuration and allows dynamic event type support.
 
 ## Usage
 
@@ -158,9 +164,13 @@ CREATE TABLE outbox_events (
 
 ### Adding New Event Types
 
-1. Define the event type in `src/types/events.ts`
-2. Update the Kafka topic configuration in `src/config/app.config.ts`
-3. Add conversion logic in `src/producers/outbox.producer.ts`
+Adding new event types is now much simpler since topics are automatically derived from the `event_type`:
+
+1. Define the event interface in `src/types/events.ts` (optional, for type safety)
+2. Add the new event type to the `SUPPORTED_EVENT_TYPES` environment variable if you want to process it
+3. Optionally add custom key extraction logic in `src/producers/outbox.producer.ts` if needed
+
+Events will automatically be published to Kafka topics matching their `event_type` name.
 
 ## Development
 

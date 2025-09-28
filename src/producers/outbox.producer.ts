@@ -171,19 +171,10 @@ export class OutboxProducer {
           'outbox.event.type': event.event_type
         })
 
-        let topic: string
+        // Use event_type directly as the Kafka topic
+        const topic: string = event.event_type
         let key: string
-
-        switch (event.event_type) {
-        case 'user.created': {
-          topic = appConfig.kafka.topics.userCreated
-          const userData = event.event_data as unknown as UserCreatedEvent
-          key = userData.userId
-          break
-        }
-        default:
-          throw new Error(`Unsupported event type: ${event.event_type}`)
-        }
+        key = event.id
 
         const metadata: EventMetadata = {
           correlationId: (event.metadata as any)?.correlationId,

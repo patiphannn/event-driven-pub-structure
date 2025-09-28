@@ -16,10 +16,7 @@ export const appConfig = {
   kafka: {
     brokers: (process.env.KAFKA_BROKERS || 'localhost:9092').split(','),
     clientId: process.env.KAFKA_CLIENT_ID || 'outbox-producer',
-    groupId: process.env.KAFKA_GROUP_ID || 'outbox-producer-group',
-    topics: {
-      userCreated: process.env.KAFKA_TOPIC_USER_CREATED || 'user.created'
-    }
+    groupId: process.env.KAFKA_GROUP_ID || 'outbox-producer-group'
   },
   producer: {
     pollIntervalMs: parseInt(process.env.OUTBOX_POLL_INTERVAL_MS || '5000', 10),

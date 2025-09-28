@@ -13,11 +13,7 @@ jest.mock('../../../src/config/app.config', () => ({
       pollIntervalMs: 5000,
       batchSize: 10
     },
-    kafka: {
-      topics: {
-        userCreated: 'user.created'
-      }
-    },
+    kafka: {},
     app: {
       name: 'test-service',
       version: '1.0.0'
@@ -206,14 +202,22 @@ describe('OutboxProducer', () => {
       )
     })
 
-    it('should throw error for unsupported event type', () => {
+    it('should handle unsupported event type by using event_type as topic and event ID as key', () => {
       const unsupportedEvent = {
         ...mockEvent,
         event_type: 'unsupported.event'
       }
 
-      expect(() => (outboxProducer as any).convertEventToKafkaMessage(unsupportedEvent)).toThrow(
-        'Unsupported event type: unsupported.event'
+      const kafkaMessage = (outboxProducer as any).convertEventToKafkaMessage(unsupportedEvent)
+
+      expect(kafkaMessage).toEqual(
+        expect.objectContaining({
+          topic: 'unsupported.event',
+          key: 'event-1', // Uses event ID as key for unsupported event types
+          headers: expect.objectContaining({
+            'event-type': 'unsupported.event'
+          })
+        })
       )
     })
   })
